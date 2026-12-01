@@ -47,6 +47,24 @@ streamlit run frontend/app.py
 
 Defina `API_URL` para apontar o Streamlit a outra instância da API. Para habilitar autenticação HTTP Basic, defina **ambos** `API_USERNAME` e `API_PASSWORD`; mantenha-os fora do controle de versão. Sem essas variáveis, a API fica aberta, adequada apenas para desenvolvimento local. Em ambientes publicados, use HTTPS e credenciais fortes.
 
+## Deploy
+
+O Streamlit Cloud utiliza o `requirements.txt` da raiz do repositório e deve ser configurado com:
+
+- **Main file path:** `frontend/app.py`
+- **API_URL:** URL pública da API FastAPI
+- **API_USERNAME** e **API_PASSWORD:** obrigatórios na interface e na API quando o acesso autenticado estiver habilitado
+
+Configure `API_URL` em **Advanced settings -> Secrets** no formato:
+
+```toml
+API_URL = "https://sua-api.exemplo.com"
+API_USERNAME = "usuario"
+API_PASSWORD = "senha-forte"
+```
+
+As variáveis `API_USERNAME` e `API_PASSWORD` devem ser configuradas também no serviço que hospeda a API FastAPI.
+
 ## Regras do MVP
 
 - Estoque e preço não podem ser negativos; quantidade do pedido deve ser positiva.
