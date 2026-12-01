@@ -49,21 +49,34 @@ Defina `API_URL` para apontar o Streamlit a outra instância da API. Para habili
 
 ## Deploy
 
-O Streamlit Cloud utiliza o `requirements.txt` da raiz do repositório e deve ser configurado com:
+O Streamlit Cloud executa somente a interface. Para manter os dados online, publique a API separadamente e use um banco gerenciado; o disco local de serviços gratuitos pode ser apagado ao reiniciar. Este projeto pode usar Render Free para a API e Neon Free para o PostgreSQL. A API continua usando SQLite local quando `DATABASE_URL` não é definida.
+
+### Publicar a API e o banco
+
+1. Crie um projeto PostgreSQL no [Neon](https://neon.com/) e copie a connection string. O driver do projeto aceita as URLs `postgresql://` e `postgres://` e as configura para o driver psycopg.
+2. No [Render](https://render.com/), crie um Blueprint a partir deste repositório. O arquivo `render.yaml` configura a API FastAPI como serviço gratuito.
+3. No Render, informe a connection string do Neon para `DATABASE_URL` e defina `API_USERNAME` e `API_PASSWORD` com credenciais fortes.
+4. Após o deploy, confirme que `https://SUA-API.onrender.com/health` responde com status 200.
+
+O serviço gratuito do Render pode dormir após inatividade, e a primeira requisição pode demorar para iniciar. Os dados ficam no Neon, não no disco temporário do Render.
+
+### Publicar a interface Streamlit
+
+O Streamlit Cloud utiliza o `requirements.txt` da raiz do repositório. Configure:
 
 - **Main file path:** `frontend/app.py`
-- **API_URL:** URL pública da API FastAPI
-- **API_USERNAME** e **API_PASSWORD:** obrigatórios na interface e na API quando o acesso autenticado estiver habilitado
+- **API_URL:** URL pública da API FastAPI no Render
+- **API_USERNAME** e **API_PASSWORD:** os mesmos valores configurados no serviço da API
 
 Configure `API_URL` em **Advanced settings -> Secrets** no formato:
 
 ```toml
-API_URL = "https://sua-api.exemplo.com"
+API_URL = "https://SUA-API.onrender.com"
 API_USERNAME = "usuario"
 API_PASSWORD = "senha-forte"
 ```
 
-As variáveis `API_USERNAME` e `API_PASSWORD` devem ser configuradas também no serviço que hospeda a API FastAPI.
+Salve as secrets e reinicie o app Streamlit. Nunca coloque credenciais no código nem envie o arquivo de secrets ao GitHub.
 
 ## Regras do MVP
 
